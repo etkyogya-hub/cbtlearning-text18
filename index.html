@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>CBT — Rationale Engine 9.2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  margin:0;
+  background:#000;
+  color:#fff;
+  font-family:system-ui, sans-serif;
+}
+.phone {
+  width:100vw;
+  height:100vh;
+  max-width:420px;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  padding:20px;
+  box-sizing:border-box;
+}
+.hook {
+  font-size:22px;
+  font-weight:bold;
+  text-align:center;
+  animation:pulse 1.2s infinite;
+}
+@keyframes pulse {
+  0%{opacity:.3}
+  50%{opacity:1}
+  100%{opacity:.3}
+}
+.progress {
+  width:100%;
+  height:4px;
+  background:#222;
+  border-radius:4px;
+  overflow:hidden;
+  margin:10px 0;
+}
+.bar {
+  height:100%;
+  width:0%;
+  background:#fff;
+  transition:width .5s;
+}
+.card {
+  border:1px solid #333;
+  padding:16px;
+  border-radius:10px;
+  margin-top:12px;
+}
+.option {
+  border:1px solid #444;
+  padding:12px;
+  border-radius:8px;
+  margin-top:10px;
+}
+.option:active { background:#111; }
+.hidden { display:none; }
+.step {
+  opacity:0;
+  transform:translateY(10px);
+  animation:reveal .4s forwards;
+}
+@keyframes reveal {
+  to { opacity:1; transform:none }
+}
+.cta {
+  border:1px dashed #777;
+  padding:14px;
+  margin-top:16px;
+  text-align:center;
+  font-weight:bold;
+  background:#050505;
+}
+.processing {
+  text-align:center;
+  font-size:18px;
+  margin-top:40px;
+  animation:pulse 1s infinite;
+}
+.footer {
+  margin-top:auto;
+  text-align:center;
+  opacity:.4;
+  font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="hook" id="hook">⚠️ Pola berpikirmu sedang dipetakan…</div>
+
+  <div class="progress">
+    <div class="bar" id="bar"></div>
+  </div>
+
+  <div class="card" id="questionBox"></div>
+  <div class="card hidden" id="resultBox"></div>
+
+  <div class="footer">CBTLearning Engine 9.2</div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Jika semua A adalah B, dan semua B adalah C, maka…",
+    options: ["Semua A adalah C", "Semua C adalah A", "Sebagian A bukan C", "Tidak dapat disimpulkan"],
+    correct: 0,
+    type: "struktur"
+  },
+  {
+    q: "Jika tidak hujan, maka jalan kering. Jalan basah. Maka…",
+    options: ["Hujan", "Tidak hujan", "Tidak bisa disimpulkan", "Pasti licin"],
+    correct: 2,
+    type: "logika"
+  },
+  {
+    q: "Semua dokter pintar. Budi pintar. Maka…",
+    options: ["Budi dokter", "Budi bukan dokter", "Tidak bisa disimpulkan", "Budi pasti lulus"],
+    correct: 2,
+    type: "fallacy"
+  }
+];
+
+let current = 0;
+let profile = { struktur:0, logika:0, fallacy:0 };
+
+const box = document.getElementById("questionBox");
+const resultBox = document.getElementById("resultBox");
+const bar = document.getElementById("bar");
+
+function loadQuestion() {
+  const q = questions[current];
+  let html = "<b>Soal " + (current+1) + ":</b><br>" + q.q;
+  q.options.forEach((opt, i) => {
+    html += `<div class="option" onclick="answer(${i})">${String.fromCharCode(65+i)}. ${opt}</div>`;
+  });
+  box.innerHTML = html;
+  bar.style.width = ((current)/questions.length)*100 + "%";
+}
+
+function answer(i) {
+  const q = questions[current];
+  if(i === q.correct) profile[q.type]++;
+  current++;
+  if(current < questions.length) {
+    loadQuestion();
+  } else {
+    finish();
+  }
+}
+
+function finish() {
+  box.innerHTML = "<div class='processing'>⏳ Menganalisis pola berpikirmu…</div>";
+  bar.style.width = "100%";
+
+  setTimeout(() => {
+    let dominant = Object.keys(profile).reduce((a,b)=>profile[a]>profile[b]?a:b);
+    let text = "";
+
+    if(dominant === "struktur") text = "Kamu berpikir sistematis, tapi rawan overconfidence.";
+    if(dominant === "logika") text = "Kamu analitis, tapi sering ragu.";
+    if(dominant === "fallacy") text = "Kamu cepat, tapi sering lompat asumsi.";
+
+    resultBox.classList.remove("hidden");
+    resultBox.innerHTML = `
+      <div class="step"><b>Profil Kognitifmu:</b><br>${text}</div><br>
+      <div class="step"><b>Masalah utama:</b><br>Bukan kurang pintar, tapi pola reasoning tidak stabil.</div><br>
+      <div class="step"><b>Ini sebabnya skor CBT sering fluktuatif.</b></div><br>
+      <div class="cta step">
+        📊 Versi lengkap berisi:<br>
+        • 7 tahap analisis personal<br>
+        • Peta kelemahanmu<br>
+        • Latihan spesifik<br><br>
+        👉 Lanjutkan di bio
+      </div>
+    `;
+  }, 1800);
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
